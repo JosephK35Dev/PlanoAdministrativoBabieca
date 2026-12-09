@@ -50,7 +50,8 @@ function normalizeClientName(name: string) {
 }
 
 function formatDate(date: string) {
-  const [year, month, day] = date.split('-')
+  const dateOnly = date.split('T')[0]
+  const [year, month, day] = dateOnly.split('-')
 
   return `${day}/${month}/${year}`
 }

@@ -102,8 +102,9 @@ function getTodayKey() {
 }
 
 function formatDate(date: string) {
+    const dateOnly = date.split('T')[0]
     const [year, month, day] =
-        date.split('-')
+        dateOnly.split('-')
 
     return `${day}/${month}/${year}`
 }
