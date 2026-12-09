@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { supabase } from '../SupabaseClient'
+import { neon } from '../NeonClient'
 import type { Employee } from '../data'
 
 const GOLD = '#c9a84c'
@@ -53,13 +53,13 @@ export default function Schedules() {
         { data: employeesData, error: employeesError },
         { data: schedulesData, error: schedulesError },
       ] = await Promise.all([
-        supabase
+        neon
           .from('employees')
           .select('*')
           .eq('status', 'ACTIVO')
           .order('id'),
 
-        supabase
+        neon
           .from('schedules')
           .select('*')
           .order('employee_id')
@@ -122,7 +122,7 @@ export default function Schedules() {
         ? 1
         : rotationWeek
 
-    // Buscar el horario correspondiente en Supabase
+    // Buscar el horario correspondiente en la base de datos
     const schedule = schedules.find(
       item =>
         item.employee_id === empId &&
@@ -178,7 +178,7 @@ export default function Schedules() {
 
     // Si ya existe la fila, actualizamos solamente el día seleccionado.
     if (schedule) {
-      const { error } = await supabase
+      const { error } = await neon
         .from('schedules')
         .update({
           [column]: value,
@@ -207,7 +207,7 @@ export default function Schedules() {
         [column]: value,
       }
 
-      const { error } = await supabase
+      const { error } = await neon
         .from('schedules')
         .insert(newSchedule)
 
@@ -220,8 +220,8 @@ export default function Schedules() {
       }
     }
 
-    // Volvemos a cargar los horarios desde Supabase.
-    const { data, error } = await supabase
+    // Volvemos a cargar los horarios desde la base de datos.
+    const { data, error } = await neon
       .from('schedules')
       .select('*')
 
@@ -233,7 +233,7 @@ export default function Schedules() {
       return
     }
 
-    setSchedules(data || [])
+    setSchedules((data || []) as Schedule[])
 
     setForm({
       empId: '',

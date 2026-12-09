@@ -8,14 +8,12 @@ import Withdrawals from './pages/Withdrawals'
 import Plano from './pages/Plano'
 import Accounting from './pages/Accounting'
 import Rollover from './pages/Rollover'
-import { supabase } from './SupabaseClient'
+import { neon } from './NeonClient'
 import type { Page } from './data'
 
 type AppPage = Page | 'rollover'
 
 const GOLD = '#c9a84c'
-const ACCESS_PASSWORD = 'babieca2026'
-const ACCESS_STORAGE_KEY = 'babieca_access_authorized'
 
 const NAV_ITEMS: { id: AppPage; icon: string; label: string; url?: string }[] = [
   { id: 'dashboard', icon: '🏠', label: 'Inicio' },
@@ -47,18 +45,20 @@ export default function App() {
   const [currentPage, setCurrentPage] = useState<AppPage>('dashboard')
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
-  const [authorized, setAuthorized] = useState(() => {
-    return localStorage.getItem(ACCESS_STORAGE_KEY) === 'true'
-  })
+  const [authorized, setAuthorized] = useState(false)
 
   const [password, setPassword] = useState('')
   const [loginError, setLoginError] = useState(false)
 
-  const handleLogin = (e: React.FormEvent) => {
+  useEffect(() => {
+    fetch('/api/auth', { credentials: 'same-origin' }).then(r => r.json()).then(data => setAuthorized(data.authorized === true)).catch(() => setAuthorized(false))
+  }, [])
+
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
 
-    if (password === ACCESS_PASSWORD) {
-      localStorage.setItem(ACCESS_STORAGE_KEY, 'true')
+    const response = await fetch('/api/auth', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password }), credentials: 'same-origin' })
+    if (response.ok) {
       setAuthorized(true)
       setPassword('')
       setLoginError(false)

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { supabase } from '../SupabaseClient'
+import { neon } from '../NeonClient'
 
 const GOLD = '#c9a84c'
 
@@ -78,7 +78,7 @@ export default function RegistrationBonuses() {
    */
   useEffect(() => {
     const loadRecords = async () => {
-      const { data, error } = await supabase
+      const { data, error } = await neon
         .from('registration_bonuses')
         .select('*')
         .order('created_at', {
@@ -217,7 +217,7 @@ export default function RegistrationBonuses() {
       createdAt: now.toISOString(),
     }
 
-    const { error } = await supabase
+    const { error } = await neon
       .from('registration_bonuses')
       .insert({
         id: newRecord.id,
@@ -259,7 +259,7 @@ export default function RegistrationBonuses() {
 
     const newValue = !record.recharged
 
-    const { error } = await supabase
+    const { error } = await neon
       .from('registration_bonuses')
       .update({
         recharged: newValue,

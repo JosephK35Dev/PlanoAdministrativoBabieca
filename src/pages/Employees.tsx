@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { WEEKLY_SCHEDULES } from '../data'
-import { supabase } from '../SupabaseClient'
+import { neon } from '../NeonClient'
 import type {
   Employee,
   EmployeeStatus,
@@ -265,7 +265,7 @@ export default function Employees() {
     const loadEmployees = async () => {
       setEmployeesLoading(true)
 
-      const { data, error } = await supabase
+      const { data, error } = await neon
         .from('employees')
         .select('*')
         .order('id')
@@ -289,7 +289,7 @@ export default function Employees() {
 
   useEffect(() => {
     const loadSchedules = async () => {
-      const { data, error } = await supabase
+      const { data, error } = await neon
         .from('schedules')
         .select('*')
 
@@ -381,7 +381,7 @@ export default function Employees() {
     const loadAttendance = async () => {
       setAttendanceLoading(true)
 
-      const { data, error } = await supabase
+      const { data, error } = await neon
         .from('attendance')
         .select('*')
         .order('created_at', {
@@ -790,7 +790,7 @@ export default function Employees() {
 
     if (existing) {
       const { data, error } =
-        await supabase
+        await neon
           .from('attendance')
           .update({
             arrival: actualArrivalTime,
@@ -835,7 +835,7 @@ export default function Employees() {
       }
 
       const { data, error } =
-        await supabase
+        await neon
           .from('attendance')
           .insert({
             id: newRecord.id,
@@ -889,7 +889,7 @@ export default function Employees() {
     )
 
     const { data, error } =
-      await supabase
+      await neon
         .from('attendance')
         .update({
           departure: departureTime,
@@ -954,7 +954,7 @@ export default function Employees() {
     }
 
     const { data, error } =
-      await supabase
+      await neon
         .from('employees')
         .insert(newEmployee)
         .select()
@@ -988,7 +988,7 @@ export default function Employees() {
     }
 
     const { data, error } =
-      await supabase
+      await neon
         .from('employees')
         .update({
           name: newName.trim(),
@@ -1030,7 +1030,7 @@ export default function Employees() {
         : 'ACTIVO'
 
     const { data, error } =
-      await supabase
+      await neon
         .from('employees')
         .update({
           status: newStatus,

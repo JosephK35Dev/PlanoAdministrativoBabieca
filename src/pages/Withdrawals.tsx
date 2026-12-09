@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { EMPLOYEES } from '../data'
 import type { WithdrawalRecord, WithdrawalStatus } from '../data'
-import { supabase } from '../SupabaseClient'
+import { neon } from '../NeonClient'
 
 const GOLD = '#c9a84c'
 
@@ -34,7 +34,7 @@ export default function Withdrawals() {
 
   useEffect(() => {
     const loadWithdrawals = async () => {
-      const { data, error } = await supabase
+      const { data, error } = await neon
         .from('withdrawals')
         .select('*')
         .order('created_at', { ascending: false })
@@ -111,7 +111,7 @@ export default function Withdrawals() {
       responsible: form.responsible,
     }
 
-    const { error } = await supabase
+    const { error } = await neon
       .from('withdrawals')
       .insert({
         id: newWithdrawal.id,
@@ -145,7 +145,7 @@ export default function Withdrawals() {
     if (!confirm) return
 
     if (confirm.action === 'pagar') {
-      const { error } = await supabase
+      const { error } = await neon
         .from('withdrawals')
         .update({
           status: 'PAGADO',
@@ -178,7 +178,7 @@ export default function Withdrawals() {
 
     const reason = rejectionReason.trim()
 
-    const { error } = await supabase
+    const { error } = await neon
       .from('withdrawals')
       .update({
         status: 'RECHAZADO',

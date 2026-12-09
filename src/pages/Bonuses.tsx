@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { supabase } from '../SupabaseClient'
+import { neon } from '../NeonClient'
 import type { BonusRecord } from '../data'
 
 const GOLD = '#c9a84c'
@@ -207,7 +207,7 @@ export default function Bonuses() {
 
   useEffect(() => {
     const loadBonuses = async () => {
-      const { data, error } = await supabase
+      const { data, error } = await neon
         .from('bonus_records')
         .select('*')
         .eq('date', todayKey)
@@ -343,7 +343,7 @@ export default function Bonuses() {
       responsible: 'Usuario actual',
     }
 
-    const { error } = await supabase
+    const { error } = await neon
       .from('bonus_records')
       .insert({
         id: newRecord.id,

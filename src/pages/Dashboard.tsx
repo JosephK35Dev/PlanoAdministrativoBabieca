@@ -5,8 +5,9 @@ import type {
   Page,
   AttendanceRecord,
   WithdrawalRecord,
+  Employee,
 } from '../data'
-import { supabase } from '../SupabaseClient'
+import { neon } from '../NeonClient'
 
 const GOLD = '#c9a84c'
 
@@ -142,14 +143,14 @@ export default function Dashboard({
 
   /*
    * ============================================================
-   * CARGAR BONOS DESDE SUPABASE
+   * CARGAR BONOS DESDE LA BASE DE DATOS
    * ============================================================
    */
 
   const loadBonuses = async () => {
     const todayKey = getTodayKey()
 
-    const { data, error } = await supabase
+    const { data, error } = await neon
       .from('bonus_records')
       .select('*')
       .eq('date', todayKey)
@@ -189,12 +190,12 @@ export default function Dashboard({
 
   /*
    * ============================================================
-   * CARGAR RETIROS DESDE SUPABASE
+   * CARGAR RETIROS DESDE LA BASE DE DATOS
    * ============================================================
    */
 
   const loadWithdrawals = async () => {
-    const { data, error } = await supabase
+    const { data, error } = await neon
       .from('withdrawals')
       .select('*')
       .order('created_at', {
@@ -223,11 +224,11 @@ export default function Dashboard({
   }
   /*
    * ============================================================
-   * CARGAR BONOS POR REGISTRO DESDE SUPABASE
+   * CARGAR BONOS POR REGISTRO DESDE LA BASE DE DATOS
    * ============================================================
    */
   const loadRegistrationBonuses = async () => {
-    const { data, error } = await supabase
+    const { data, error } = await neon
       .from('registration_bonuses')
       .select('*')
       .order('created_at', {
@@ -260,12 +261,12 @@ export default function Dashboard({
 
   /*
    * ============================================================
-   * CARGAR EMPLEADOS DESDE SUPABASE
+   * CARGAR EMPLEADOS DESDE LA BASE DE DATOS
    * ============================================================
    */
 
   const loadEmployees = async () => {
-    const { data, error } = await supabase
+    const { data, error } = await neon
       .from('employees')
       .select('*')
       .order('id', {
@@ -278,7 +279,7 @@ export default function Dashboard({
     }
 
     if (data && data.length > 0) {
-      setEmployees(data)
+      setEmployees(data as Employee[])
     }
   }
 
@@ -290,7 +291,7 @@ export default function Dashboard({
    */
 
   const loadAttendance = async () => {
-    const { data, error } = await supabase
+    const { data, error } = await neon
       .from('attendance')
       .select('*')
       .order('created_at', {

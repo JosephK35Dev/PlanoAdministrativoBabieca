@@ -7,28 +7,40 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "format": "oxfmt"
+    "deploy": "vite build && wrangler deploy",
+    "format": "oxfmt",
+    "db:import": "tsx scripts/import-csv.ts",
+    "db:check": "tsx scripts/check-neon.ts"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.115.0",
+    "@neon/config": "^1.14.18",
+    "@neon/env": "^2.1.21",
+    "@neondatabase/serverless": "^1.2.2",
     "@tiptap/extension-image": "^3.31.3",
     "@tiptap/extension-text-align": "^3.31.3",
     "@tiptap/extension-underline": "^3.31.3",
     "@tiptap/react": "^3.31.3",
     "@tiptap/starter-kit": "^3.31.3",
+    "csv-parse": "^7.0.3",
+    "dotenv": "^18.0.10",
+    "pg": "^8.23.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "xlsx": "^0.18.5"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.72.1",
     "@tailwindcss/vite": "^4.0.0",
     "@types/node": "^22.0.0",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^6.0.0",
     "oxfmt": "^0.2.0",
     "tailwindcss": "^4.0.0",
+    "tsx": "^4.23.15",
     "typescript": "^5.7.0",
-    "vite": "^8.0.5"
+    "vite": "^8.0.5",
+    "wrangler": "^4.172.1"
   }
 }

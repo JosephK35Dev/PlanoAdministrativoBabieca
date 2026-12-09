@@ -4,7 +4,7 @@ import {
     useRef,
     useState,
 } from 'react'
-import { supabase } from '../SupabaseClient'
+import { neon } from '../NeonClient'
 
 const GOLD = '#c9a84c'
 const ACCOUNTING_PASSWORD =
@@ -585,7 +585,7 @@ function Reconciliation({
             const {
                 data: dayData,
                 error: dayError,
-            } = await supabase
+            } = await neon
                 .from('reconciliation_days')
                 .select('*')
                 .eq(
@@ -691,7 +691,7 @@ function Reconciliation({
                 const {
                     data: movementsData,
                     error: movementsError,
-                } = await supabase
+                } = await neon
                     .from(
                         'reconciliation_movements',
                     )
@@ -800,7 +800,7 @@ function Reconciliation({
             const {
                 data: previousDay,
                 error: previousError,
-            } = await supabase
+            } = await neon
                 .from(
                     'reconciliation_days',
                 )
@@ -899,7 +899,7 @@ function Reconciliation({
             }
 
             try {
-                const { data: days, error: daysError } = await supabase
+                const { data: days, error: daysError } = await neon
                     .from('reconciliation_days')
                     .select('id, date')
                     .eq('country_id', selectedCountryId)
@@ -913,7 +913,7 @@ function Reconciliation({
                 if (!days?.length) return
 
                 const dateByDayId = new Map<string, string>(days.map(item => [item.id, item.date]))
-                const { data: movements, error: movementsError } = await supabase
+                const { data: movements, error: movementsError } = await neon
                     .from('reconciliation_movements')
                     .select('*')
                     .in('reconciliation_day_id', days.map(item => item.id))
@@ -969,7 +969,7 @@ function Reconciliation({
             }
 
             /*
-             * Primero buscamos directamente en Supabase
+             * Primero buscamos directamente en la base de datos
              * el día que estamos trabajando.
              *
              * No confiamos únicamente en el estado `day`,
@@ -977,7 +977,7 @@ function Reconciliation({
              * momentáneamente el día anterior.
              */
             const { data: existingDay, error: existingError } =
-                await supabase
+                await neon
                     .from('reconciliation_days')
                     .select('*')
                     .eq(
@@ -1042,7 +1042,7 @@ function Reconciliation({
              * 2. Mantener la diferencia acumulada.
              */
             const { data: previousDay } =
-                await supabase
+                await neon
                     .from(
                         'reconciliation_days',
                     )
@@ -1102,7 +1102,7 @@ function Reconciliation({
              * Creamos el día.
              */
             const { data, error } =
-                await supabase
+                await neon
                     .from(
                         'reconciliation_days',
                     )
@@ -1136,7 +1136,7 @@ function Reconciliation({
                     '23505'
                 ) {
                     const { data: retryDay } =
-                        await supabase
+                        await neon
                             .from(
                                 'reconciliation_days',
                             )
@@ -1356,7 +1356,7 @@ function Reconciliation({
              */
             if (hasClosing) {
                 const previousCumulative =
-                    await supabase
+                    await neon
                         .from(
                             'reconciliation_days',
                         )
@@ -1395,7 +1395,7 @@ function Reconciliation({
             }
 
             const { data, error } =
-                await supabase
+                await neon
                     .from(
                         'reconciliation_days',
                     )
@@ -1862,7 +1862,7 @@ function Reconciliation({
             const {
                 data: existingMovements,
                 error: existingError,
-            } = await supabase
+            } = await neon
                 .from('reconciliation_movements')
                 .select(
                     `
@@ -2097,7 +2097,7 @@ function Reconciliation({
                                 movement,
                             )
 
-                        // Ya estaba en Supabase.
+                        // Ya estaba guardado.
                         if (
                             existingFingerprints.has(
                                 fingerprint,
@@ -2191,7 +2191,7 @@ function Reconciliation({
             const {
                 data: insertedMovements,
                 error: insertError,
-            } = await supabase
+            } = await neon
                 .from(
                     'reconciliation_movements',
                 )
@@ -2337,7 +2337,7 @@ function Reconciliation({
                     : 'confirmed'
 
             const { error } =
-                await supabase
+                await neon
                     .from(
                         'reconciliation_movements',
                     )
@@ -2391,7 +2391,7 @@ function Reconciliation({
                     : 'problem'
 
             const { error } =
-                await supabase
+                await neon
                     .from(
                         'reconciliation_movements',
                     )
@@ -2454,7 +2454,7 @@ function Reconciliation({
             }
 
             const { error } =
-                await supabase
+                await neon
                     .from(
                         'reconciliation_movements',
                     )
@@ -2556,7 +2556,7 @@ function Reconciliation({
             }
 
             const { data, error } =
-                await supabase
+                await neon
                     .from(
                         'reconciliation_movements',
                     )
@@ -4171,7 +4171,7 @@ export default function Accounting() {
             setLoadingCountries(true)
 
             const { data, error } =
-                await supabase
+                await neon
                     .from('accounting_countries')
                     .select('*')
                     .order('name', {
@@ -4232,7 +4232,7 @@ export default function Accounting() {
         setLoadingMovements(true)
 
         const { data, error } =
-            await supabase
+            await neon
                 .from('accounting_movements')
                 .select('*')
                 .eq('country_id', countryId)
@@ -4553,7 +4553,7 @@ export default function Accounting() {
 
             if (editingMovement) {
                 const { data, error } =
-                    await supabase
+                    await neon
                         .from(
                             'accounting_movements',
                         )
@@ -4645,7 +4645,7 @@ export default function Accounting() {
                 }
 
                 const { data, error } =
-                    await supabase
+                    await neon
                         .from(
                             'accounting_movements',
                         )
@@ -4726,7 +4726,7 @@ export default function Accounting() {
             if (!confirmed) return
 
             const { error } =
-                await supabase
+                await neon
                     .from(
                         'accounting_movements',
                     )
@@ -4789,7 +4789,7 @@ export default function Accounting() {
             setSavingBase(true)
 
             const { error } =
-                await supabase
+                await neon
                     .from(
                         'accounting_countries',
                     )

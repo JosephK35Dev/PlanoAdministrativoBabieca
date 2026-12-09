@@ -1,5 +1,7 @@
+import 'dotenv/config'
 import { defineConfig, type HtmlTagDescriptor, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
+import { cloudflare } from '@cloudflare/vite-plugin'
 import tailwindcss from '@tailwindcss/vite'
 import path from 'node:path'
 
@@ -18,6 +20,7 @@ export default defineConfig(({ mode }) => {
     },
     plugins: [
       react(),
+      cloudflare({ viteEnvironment: { name: 'worker' } }),
       tailwindcss(),
       figmaSiteConfiguration(siteConfiguration),
       figmaErrorOverlayReplay(),

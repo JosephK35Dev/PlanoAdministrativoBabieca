@@ -4,7 +4,7 @@ import StarterKit from '@tiptap/starter-kit'
 import Underline from '@tiptap/extension-underline'
 import TextAlign from '@tiptap/extension-text-align'
 import Image from '@tiptap/extension-image'
-import { supabase } from '../SupabaseClient'
+import { neon } from '../NeonClient'
 
 const GOLD = '#c9a84c'
 
@@ -248,11 +248,11 @@ export default function Plano() {
   const isEditorUpdate = useRef(false)
 
   /*
-   * CARGAR DOCUMENTOS DESDE SUPABASE
+   * CARGAR DOCUMENTOS DESDE LA BASE DE DATOS
    */
   useEffect(() => {
     const loadDocuments = async () => {
-      const { data, error } = await supabase
+      const { data, error } = await neon
         .from('plano_documents')
         .select('id, title, position, updated_at')
         .order('position', {
@@ -287,7 +287,7 @@ export default function Plano() {
         )
 
         const { error: insertError } =
-          await supabase
+          await neon
             .from('plano_documents')
             .insert(rows)
 
@@ -349,7 +349,7 @@ export default function Plano() {
     }
 
     const loadSelectedDocument = async () => {
-      const { data, error } = await supabase
+      const { data, error } = await neon
         .from('plano_documents')
         .select('content')
         .eq('id', selectedId)
@@ -474,7 +474,7 @@ export default function Plano() {
     documentContents[selectedId],
   ])
   /*
-   * AUTOSAVE EN SUPABASE
+   * AUTOSAVE EN LA BASE DE DATOS
    *
    * Se espera 1500 ms después del último cambio
    * antes de guardar.
@@ -495,7 +495,7 @@ export default function Plano() {
     const timeout = window.setTimeout(async () => {
       const updatedAt = new Date().toISOString()
 
-      const { error } = await supabase
+      const { error } = await neon
         .from('plano_documents')
         .update({
           title: currentDocument.title,
@@ -535,7 +535,7 @@ export default function Plano() {
 
     setSaved(false)
 
-    const { error } = await supabase
+    const { error } = await neon
       .from('plano_documents')
       .update({
         title: selectedDocument.title,
@@ -575,7 +575,7 @@ export default function Plano() {
       updatedAt: new Date().toISOString(),
     }
 
-    const { error } = await supabase
+    const { error } = await neon
       .from('plano_documents')
       .insert({
         id: newDocument.id,
@@ -627,7 +627,7 @@ export default function Plano() {
       updatedAt: new Date().toISOString(),
     }
 
-    const { error } = await supabase
+    const { error } = await neon
       .from('plano_documents')
       .update({
         title: updatedDocument.title,
@@ -672,7 +672,7 @@ export default function Plano() {
 
     if (!confirmed) return
 
-    const { error } = await supabase
+    const { error } = await neon
       .from('plano_documents')
       .delete()
       .eq('id', documentId)
@@ -694,10 +694,10 @@ export default function Plano() {
 
     /*
      * Actualizamos las posiciones restantes
-     * en Supabase.
+     * en la base de datos.
      */
     for (const document of updatedDocuments) {
-      await supabase
+      await neon
         .from('plano_documents')
         .update({
           position: document.position,
