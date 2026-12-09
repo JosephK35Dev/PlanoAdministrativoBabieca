@@ -48,7 +48,7 @@ export default function App() {
   const [authorized, setAuthorized] = useState(false)
 
   const [password, setPassword] = useState('')
-  const [loginError, setLoginError] = useState(false)
+  const [loginError, setLoginError] = useState('')
 
   useEffect(() => {
     fetch('/api/auth', { credentials: 'same-origin' }).then(r => r.json()).then(data => setAuthorized(data.authorized === true)).catch(() => setAuthorized(false))
@@ -57,15 +57,20 @@ export default function App() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
 
-    const response = await fetch('/api/auth', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password }), credentials: 'same-origin' })
-    if (response.ok) {
-      setAuthorized(true)
-      setPassword('')
-      setLoginError(false)
-      return
+    try {
+      const response = await fetch('/api/auth', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password }), credentials: 'same-origin' })
+      if (response.ok) {
+        setAuthorized(true)
+        setPassword('')
+        setLoginError('')
+        return
+      }
+      setLoginError(response.status === 401
+        ? 'La contraseña ingresada es incorrecta.'
+        : 'No se pudo iniciar sesión. Revisa los secretos ACCESS_PASSWORD y SESSION_SECRET del Worker en Cloudflare.')
+    } catch {
+      setLoginError('No se pudo conectar con el servidor de acceso. Intenta de nuevo en unos minutos.')
     }
-
-    setLoginError(true)
     setPassword('')
   }
 
@@ -156,7 +161,7 @@ export default function App() {
                   value={password}
                   onChange={e => {
                     setPassword(e.target.value)
-                    setLoginError(false)
+                    setLoginError('')
                   }}
                   placeholder="Ingresa la contraseña"
                   autoFocus
@@ -166,7 +171,7 @@ export default function App() {
 
               {loginError && (
                 <p className="text-xs text-red-400">
-                  La contraseña ingresada es incorrecta.
+                  {loginError}
                 </p>
               )}
 

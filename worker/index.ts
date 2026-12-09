@@ -17,13 +17,16 @@ export default {
       return json({ authorized: await authorized(request.headers.get('Cookie'), env.SESSION_SECRET) })
     }
     if (url.pathname === '/api/auth' && request.method === 'POST') {
+      if (!env.ACCESS_PASSWORD || !env.SESSION_SECRET || env.SESSION_SECRET.length < 32) {
+        return json({ error: 'Configuración de acceso incompleta' }, 503)
+      }
       try {
         const body = await request.json() as { password?: unknown }
-        if (!env.ACCESS_PASSWORD || typeof body.password !== 'string' || body.password !== env.ACCESS_PASSWORD) return json({ ok: false }, 401)
+        if (typeof body.password !== 'string' || body.password !== env.ACCESS_PASSWORD) return json({ error: 'Clave incorrecta' }, 401)
         const token = await createSession(env.SESSION_SECRET)
         const secure = new URL(request.url).protocol === 'https:' ? '; Secure' : ''
         return json({ ok: true }, 200, { 'Set-Cookie': `babieca_session=${token}; HttpOnly${secure}; SameSite=Strict; Path=/; Max-Age=28800` })
-      } catch { return json({ ok: false }, 400) }
+      } catch { return json({ error: 'No se pudo crear la sesión' }, 500) }
     }
     if (url.pathname === '/api/db') {
       if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405)
