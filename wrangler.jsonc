@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "babieca-plano-admin",
+  "name": "babieca-admin",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-09",
   "assets": {
