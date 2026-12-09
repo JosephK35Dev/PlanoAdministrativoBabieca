@@ -18,7 +18,14 @@ export async function queryDb(q: any, connectionString: string) {
   const returning = ` RETURNING ${q.columns === '*' ? '*' : q.columns.split(',').map((s:string)=>ident(s.trim())).join(',')}`
   let sql: string
   if (q.action === 'insert') {
-    const rows = Array.isArray(q.values) ? q.values : [q.values]
+    const rows = (Array.isArray(q.values) ? q.values : [q.values]).map((row: any) => {
+      // Supabase generated UUID primary keys automatically. These two Neon
+      // tables need to preserve that behavior for new days and movements.
+      if ((q.table === 'reconciliation_days' || q.table === 'reconciliation_movements') && row.id == null) {
+        return { ...row, id: crypto.randomUUID() }
+      }
+      return row
+    })
     if (!rows.length) return { data: [], error: null }
     const columns = [...new Set<string>(rows.flatMap((r:any)=>Object.keys(r)))]; const names=columns.map(ident).join(',')
     const tuples=rows.map((r:any)=>`(${columns.map((c:string)=>bind(r[c] ?? null)).join(',')})`).join(',')
