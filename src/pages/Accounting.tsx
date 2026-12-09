@@ -4270,7 +4270,7 @@ export default function Accounting() {
                         movement.observations ??
                         '',
                     createdAt:
-                        movement.created_at,
+                        movement.created_at ?? '',
                 }),
             )
 
@@ -4312,13 +4312,13 @@ export default function Accounting() {
                 ...movements,
             ].sort((a, b) => {
                 if (a.date !== b.date) {
-                    return a.date.localeCompare(
-                        b.date,
+                    return (a.date ?? '').localeCompare(
+                        b.date ?? '',
                     )
                 }
 
-                return a.createdAt.localeCompare(
-                    b.createdAt,
+                return (a.createdAt ?? '').localeCompare(
+                    b.createdAt ?? '',
                 )
             })
 
@@ -4607,7 +4607,7 @@ export default function Accounting() {
                         data.observations ??
                         '',
                     createdAt:
-                        data.created_at,
+                        data.created_at ?? '',
                 }
 
                 setMovements(
@@ -4694,7 +4694,7 @@ export default function Accounting() {
                         data.observations ??
                         '',
                     createdAt:
-                        data.created_at,
+                        data.created_at ?? '',
                 }
 
                 setMovements(
